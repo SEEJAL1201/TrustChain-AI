@@ -1,0 +1,110 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TrustChain Decision Trace",
+  "type": "object",
+  "required": ["schema_version", "trace_id", "case_id", "created_at", "evaluation_date", "model_state_version", "evidence", "reasoning_path", "uncertainty", "conflicts", "policy", "decision", "outcome", "attribution"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "trace_id": {"type": "string"},
+    "case_id": {"type": "string"},
+    "created_at": {"type": "string"},
+    "evaluation_date": {"type": "string"},
+    "model_state_version": {"type": "integer", "minimum": 0},
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "claim", "value", "source"],
+        "properties": {
+          "id": {"type": "string"},
+          "claim": {"type": "string"},
+          "value": {},
+          "source": {
+            "type": "object",
+            "required": ["type", "document", "extraction_method", "extraction_confidence"],
+            "properties": {
+              "type": {"type": "string"},
+              "document": {"type": "string"},
+              "extraction_method": {"type": "string"},
+              "extraction_confidence": {"type": "number", "minimum": 0, "maximum": 1}
+            }
+          }
+        }
+      }
+    },
+    "reasoning_path": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["step", "type", "summary", "inputs"],
+        "properties": {
+          "step": {"type": "integer"},
+          "type": {"type": "string", "enum": ["EVIDENCE_COLLECTION", "CHECK", "RISK_AGGREGATION", "POLICY_EVALUATION", "DECISION"]},
+          "summary": {"type": "string"},
+          "inputs": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "uncertainty": {
+      "type": "object",
+      "required": ["risk_mean", "risk_interval_90", "epistemic_width", "confidence", "missing_information"],
+      "properties": {
+        "risk_mean": {"type": "number", "minimum": 0, "maximum": 1},
+        "risk_interval_90": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+        "epistemic_width": {"type": "number", "minimum": 0},
+        "confidence": {"type": "number", "minimum": 0.5, "maximum": 1},
+        "missing_information": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "rule", "evidence_ids", "description", "severity", "effective_strength"]
+      }
+    },
+    "policy": {
+      "type": "object",
+      "required": ["version", "constraints"],
+      "properties": {
+        "version": {"type": "string"},
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "description", "status", "hard"],
+            "properties": {"status": {"type": "string", "enum": ["PASS", "FAIL"]}}
+          }
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "required": ["label", "basis", "predicted_outcome", "confidence"],
+      "properties": {
+        "label": {"type": "string", "enum": ["APPROVE", "MANUAL_REVIEW", "REJECT"]},
+        "basis": {"type": "string"},
+        "predicted_outcome": {"type": "string", "enum": ["CLEAN", "PROBLEM"]},
+        "confidence": {"type": "number"}
+      }
+    },
+    "outcome": {
+      "type": ["object", "null"],
+      "required": ["actual_outcome", "recorded_at"],
+      "properties": {
+        "actual_outcome": {"type": "string", "enum": ["CLEAN", "PROBLEM"]},
+        "faulty_sources": {"type": "array", "items": {"type": "string"}},
+        "recorded_at": {"type": "string"}
+      }
+    },
+    "attribution": {
+      "type": ["object", "null"],
+      "required": ["result", "causes"],
+      "properties": {
+        "result": {"type": "string", "enum": ["TRUE_POSITIVE", "TRUE_NEGATIVE", "FALSE_POSITIVE", "FALSE_NEGATIVE"]},
+        "causes": {"type": "array"}
+      }
+    }
+  }
+}
